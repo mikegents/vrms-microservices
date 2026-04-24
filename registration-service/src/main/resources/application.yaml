@@ -25,3 +25,9 @@ springdoc:
 
 server:
   port: 8084
+
+vrms:
+  services:
+    cars-url: http://localhost:8081
+    owners-url: http://localhost:8082
+    agents-url: http://localhost:8083

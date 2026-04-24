@@ -2,6 +2,7 @@ package com.champsoft.vrms.registration.infrastructure.acl;
 
 import com.champsoft.vrms.registration.application.exception.CrossContextValidationException;
 import com.champsoft.vrms.registration.application.port.out.OwnerEligibilityPort;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
@@ -10,15 +11,20 @@ import org.springframework.web.client.RestTemplate;
 public class OwnerEligibilityRestAdapter implements OwnerEligibilityPort {
 
     private final RestTemplate restTemplate;
+    private final String ownersServiceUrl;
 
-    public OwnerEligibilityRestAdapter(RestTemplate restTemplate) {
+    public OwnerEligibilityRestAdapter(
+            RestTemplate restTemplate,
+            @Value("${vrms.services.owners-url}") String ownersServiceUrl
+    ) {
         this.restTemplate = restTemplate;
+        this.ownersServiceUrl = ownersServiceUrl;
     }
 
     @Override
     public boolean isEligible(String ownerId) {
         try {
-            String url = "http://localhost:8082/api/owners/" + ownerId + "/eligibility";
+            String url = ownersServiceUrl + "/api/owners/" + ownerId + "/eligibility";
             Boolean result = restTemplate.getForObject(url, Boolean.class);
             return Boolean.TRUE.equals(result);
         } catch (HttpClientErrorException.NotFound ex) {
